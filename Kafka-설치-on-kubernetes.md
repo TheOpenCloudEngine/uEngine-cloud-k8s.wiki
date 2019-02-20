@@ -1,9 +1,10 @@
-## 카프카 설치
+# 1. 카프카 설치
+## 설치 및 제거
 1. helm 선정  
 https://github.com/helm/charts/tree/master/incubator/kafka
 
-선정이유 : 가장 많은 star 수와, 관련된 자료가 많음.  
-         confluent 에서 kafka 관련한 솔루션과 ksql 를 개발하는등 많은 활동을 하고있음.  
+> 선정이유 : 가장 많은 star 수와, 관련된 자료가 많음.  
+>        confluent 에서 kafka 관련한 솔루션과 ksql 를 개발하는등 많은 활동을 하고있음.  
 
 2. 기본설치
 ```
@@ -24,3 +25,62 @@ kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --version
 
 >> 2.0.1-cp1 (Commit:815feb8a888d39d9)
 ```
+
+## 설치 후 기본 조회 작업
+
+#### 토픽 리스트 보기
+kubectl -n kafka exec my-kafka-0 --	/usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --list
+
+#### 토픽 consumer console
+
+kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic delpoyMsgTopic --from-beginning
+
+kubectl -n kafka exec -ti my-kafka-1 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic topic.consumer --from-beginning
+
+####  컨슈머와 오프셋 확인
+kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-consumer-groups --bootstrap-server my-kafka:9092 --group foo --describe
+
+kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --topic test1 --describe
+
+#### 토픽생성
+kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --topic test1 --create --partitions 1 --replication-factor 1
+
+#### To listen for messages on a topic:
+
+kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic test1 --from-beginning
+
+> To stop the listener session above press: Ctrl+C
+
+#### To start an interactive message producer session:
+kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-producer --broker-list my-kafka:9092 --topic test1
+
+> To create a message in the above session, simply type the message and press "enter"  
+> To end the producer session try: Ctrl+C
+
+--- 
+# 2. 운영시 고려사항
+## 파티션과 컨슈머 간의 구성
+
+topic 은 파티션 단위로 쪼개져서 클러스터에 분산 저장됨  
+- topic 메세지를 발생시간 순으로 처리하려면 1개의 파티션만 가지도록 설계를 해야한다.  
+- 파티션이 여러개일 경우 메세지는 분산되어 각 파티션에 저장이 된다.  
+- 파티션이 여러개일 경우 각 파티션별로 도착되는 메세지는 서로 다른 offset 을 가지고 있다.  
+(0번 파티션에는 11개의 메세지,  1번 파티션에는 14개의 메세지 이런식으로 올수있다. )  
+- 파티션의 메세지는 컨슈머 그룹별로 가져가게 된다.  
+( 3개의컨슈머 그룹이 있다면 3개의 컨슈머 그룹은 같은 내용을 받는다. )  
+- 파티션에는 컨슈머 그룹안의 오직 1개의 컨슈머만 접근이 가능하다.  
+( 2개의 파티션에 1개의 컨슈머가 있다면 1개의 컨슈머는 1번,2번 파티션의 메세지를 모두 받는다.)  
+( 2개의 파티션에 2개의 컨슈머가 있다면 1번 컨슈머는 1번 파티션 내용을 받고, 2번 컨슈머는 2번 파티션 내용을 받는다)  
+( 2개의 파티션에 3개의 컨슈머가 있다면 1번 컨슈머는 1번 파티션 내용을 받고, 2번 컨슈머는 2번 파티션 내용을 받는다, 3번 컨슈머는 아무 내용도 수신을 하지않는다. )  
+-->> 이렇게 파티션의 갯수보다 컨슈머의 수가 많으면 처리를 안하는 노드가 생기기때문제 적절하게 조정을 해야한다.  
+
+
+## 로그 설정
+### 로그는 기본으로 설치시  
+저장기간 : log.retention.hours : 168 (7일)  
+저장소 : /opt/kafka/data/logs  
+저장용량 : 1 GB  
+
+> log.retention.hours: 저장기간  
+> log.retention.bytes :  The maximum size of the log before deleting it  
+> log.segment.bytes : The maximum size of a single log file  
