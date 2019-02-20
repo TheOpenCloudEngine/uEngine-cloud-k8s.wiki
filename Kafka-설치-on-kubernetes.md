@@ -1,7 +1,7 @@
 # 1. 카프카 설치
 ## 설치 및 제거
 1. helm 선정  
-https://github.com/helm/charts/tree/master/incubator/kafka
+https://github.com/helm/charts/tree/master/incubator/kafka 
 
 > 선정이유 : 가장 많은 star 수와, 관련된 자료가 많음.  
 >        confluent 에서 kafka 관련한 솔루션과 ksql 를 개발하는등 많은 활동을 하고있음.  
@@ -28,30 +28,30 @@ kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --version
 
 ## 설치 후 기본 조회 작업
 
-#### 토픽 리스트 보기
+#### # 토픽 리스트 보기
 kubectl -n kafka exec my-kafka-0 --	/usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --list
 
-#### 토픽 consumer console
+#### # 토픽 consumer console
 
 kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic delpoyMsgTopic --from-beginning
 
 kubectl -n kafka exec -ti my-kafka-1 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic topic.consumer --from-beginning
 
-####  컨슈머와 오프셋 확인
+####  # 컨슈머와 오프셋 확인
 kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-consumer-groups --bootstrap-server my-kafka:9092 --group foo --describe
 
 kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --topic test1 --describe
 
-#### 토픽생성
+#### # 토픽생성
 kubectl -n kafka exec my-kafka-0 -- /usr/bin/kafka-topics --zookeeper my-kafka-zookeeper:2181 --topic test1 --create --partitions 1 --replication-factor 1
 
-#### To listen for messages on a topic:
+#### # To listen for messages on a topic:
 
 kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-consumer --bootstrap-server my-kafka:9092 --topic test1 --from-beginning
 
 > To stop the listener session above press: Ctrl+C
 
-#### To start an interactive message producer session:
+#### # To start an interactive message producer session:
 kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-producer --broker-list my-kafka:9092 --topic test1
 
 > To create a message in the above session, simply type the message and press "enter"  
@@ -76,7 +76,7 @@ topic 은 파티션 단위로 쪼개져서 클러스터에 분산 저장됨
 
 
 ## 로그 설정
-### 로그는 기본으로 설치시  
+#### # 로그는 기본으로 설치시 아래와 같이 구성된다.
 저장기간 : log.retention.hours : 168 (7일)  
 저장소 : /opt/kafka/data/logs  
 저장용량 : 1 GB  
@@ -84,3 +84,38 @@ topic 은 파티션 단위로 쪼개져서 클러스터에 분산 저장됨
 > log.retention.hours: 저장기간  
 > log.retention.bytes :  The maximum size of the log before deleting it  
 > log.segment.bytes : The maximum size of a single log file  
+
+#### # 로그확인
+```
+# broker 별로 다른 로그를 확인 할수있다. my-kafka-0, my-kafka-1, my-kafka-2
+kubectl -n kafka exec -ti my-kafka-0 /bin/bash
+cd /opt/kafka/data/logs
+```
+
+#### # 로그 저장 용량 확인
+```
+# broker 별로 다른 로그를 확인 할수있다. my-kafka-0, my-kafka-1, my-kafka-2
+kubectl -n kafka exec -ti my-kafka-0 /bin/bash
+df -h
+>> /dev/xvdbx      976M  2.9M  958M   1% /opt/kafka/data
+```
+
+incubator/kafka 로 kafka 설치시 PersistentVolume 을 생성하여서 해당 Volumn 에 로그를 저장하여 놓는다.  
+별도의 storage 이기때문에, 카프카를 삭제하여도 같은 이름으로 재설치를 하거나, 해당 volumn 을 붙여준다면  
+기존의 log 및 topic 정보를 그대로 가져 올 수 있다.  
+
+> 참고 1  
+> deployment 와 statefulset 은 생성시  
+> spec.volumeClaimTemplates 을 설정하여  
+> --> PersistentVolume 을 생성할수있다.  
+> (provide stable storage using PersistentVolumes provisioned by a PersistentVolume Provisioner)  
+
+> 참고 2  
+> kubernetes 에서는 개발자가 infra 를 설정안하고 PersistentVolumeClaim 을 통하여 user 가 storage 를 요청 할수있도록 구성하였다.  
+> https://kubernetes.io/docs/concepts/storage/persistent-volumes/ 
+
+#### # PersistentVolume 및 PersistentVolumeClaim 확인
+```
+kubectl get pv
+kubectl get pvc -n kafka
+```
