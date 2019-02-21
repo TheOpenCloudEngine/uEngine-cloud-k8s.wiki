@@ -1,4 +1,5 @@
 # 1. 카프카 설치
+
 ## 설치 및 제거
 1. helm 선정  
 https://github.com/helm/charts/tree/master/incubator/kafka 
@@ -59,6 +60,7 @@ kubectl -n kafka exec -ti my-kafka-0 -- /usr/bin/kafka-console-producer --broker
 
 --- 
 # 2. 운영시 고려사항
+
 ## 파티션과 컨슈머 간의 구성
 
 topic 은 파티션 단위로 쪼개져서 클러스터에 분산 저장됨  
@@ -186,3 +188,7 @@ kubectl edit statefulSet my-kafka-zookeeper -n kafka
 #### replicas 변경
 #### 저장
 ```
+
+# 3. sample code
+> [full code github](https://github.com/kimscott/msa-sample-kafka-multi-pubsub)
+## 
