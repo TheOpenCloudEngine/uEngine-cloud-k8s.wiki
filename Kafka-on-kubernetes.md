@@ -191,4 +191,43 @@ kubectl edit statefulSet my-kafka-zookeeper -n kafka
 
 # 3. sample code
 > [full code github](https://github.com/kimscott/msa-sample-kafka-multi-pubsub)
-## 
+## producer
+1. 메세지를 보낼때는 아래와 같이 보내면 된다.
+
+kafkaTemplate.send(토픽명, String 보낼메세지 );  
+
+kafkaTemplate.send(토픽명, int 파티션 id , String 보낼메세지 );  
+--> 파티션 id 는 0부터 1씩 증가를 한다. 특정 파티션을 골라서 보내지 않는 이상 이와같은 방법은 추천안한다.  
+
+kafkaTemplate.send(토픽명, String key , String 보낼메세지 );  
+--> key 를 기준으로 데이터가 분배되어 파티션에 들어간다.  
+예를 들어 key 의 데이터가 "aa" , "ab" , "ba" , "bb", "ca" , "cb" 라고 가정한다면  
+3개의 파티션이 있을 경우 각 파티션은 두개의 key 에 해당하는 값을 나눠서 가져간다.  
+
+2. 다음 방법은 메세지를 보낸 후 callback 메세지를 받는 방법이다.  
+이렇게 쓰일때는  
+props.put(ProducerConfig.ACKS_CONFIG, "all");  
+같이 모든 메세지가 정상적으로 보내지고 난 후에 다른 작업을 할때 사용된다.
+```java
+    public void sendMessage(String message) {
+
+        ListenableFuture<SendResult<String, String>> future = kafkaTemplate.send("토픽명", message);
+
+        future.addCallback(new ListenableFutureCallback<SendResult<String, String>>() {
+
+            @Override
+            public void onSuccess(SendResult<String, String> result) {
+                System.out.println("Sent message=[" + message +
+                        "] with offset=[" + result.getRecordMetadata().offset() + "]");
+            }
+            @Override
+            public void onFailure(Throwable ex) {
+                System.out.println("Unable to send message=["
+                        + message + "] due to : " + ex.getMessage());
+            }
+        });
+    }
+```
+
+## consumer
+
