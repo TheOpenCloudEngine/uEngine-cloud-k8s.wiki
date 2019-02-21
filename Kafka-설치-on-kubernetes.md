@@ -155,3 +155,34 @@ spec:
 #### 6. kubectl get pvc -n kafka 을 하였을때도 아직 5Gi 로 보인다.
 #### 7. pod 재시작 or 카프카를 삭제하는 순간 변경된 값으로 pvc 가 셋팅된게 보인다.
 
+
+## scale up / down
+
+1. 카프카 broker size up  
+
+- 방법1 : 삭제 후 옵션을 추가하여 재 인스톨  
+```  --set replicas=4  ```
+
+- 방법2 : 바로 statefulSet edit
+```
+kubectl get statefulSet -n kafka
+kubectl edit statefulSet my-kafka -n kafka
+
+#### replicas 변경
+#### 저장
+```
+
+2. zookeeper node size up  
+
+- 방법1 : 삭제 후 옵션을 추가하여 재 인스톨  
+```  --set zookeeper.replicaCount=5  ```
+
+- 방법2 : 바로 statefulSet edit  
+( 분산코디네이터는 홀수단위로 설정 3->5 로 증설시 1초에 60,000개의 요청을 더 처리할수 있다고 함)
+```
+kubectl get statefulSet -n kafka
+kubectl edit statefulSet my-kafka-zookeeper -n kafka
+
+#### replicas 변경
+#### 저장
+```
