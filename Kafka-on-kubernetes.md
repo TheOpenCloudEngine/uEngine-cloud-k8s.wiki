@@ -191,8 +191,16 @@ kubectl edit statefulSet my-kafka-zookeeper -n kafka
 
 # 3. sample code
 > [full code github](https://github.com/kimscott/msa-sample-kafka-multi-pubsub)
+### springboot 2 기준 / spring-kafka
+```xml
+<dependency>
+    <groupId>org.springframework.kafka</groupId>
+    <artifactId>spring-kafka</artifactId>
+</dependency>
+```
+
 ## producer
-1. 메세지를 보낼때는 아래와 같이 보내면 된다.
+#### 1. 메세지를 보낼때는 아래와 같이 보내면 된다.
 
 kafkaTemplate.send(토픽명, String 보낼메세지 );  
 
@@ -204,7 +212,7 @@ kafkaTemplate.send(토픽명, String key , String 보낼메세지 );
 예를 들어 key 의 데이터가 "aa" , "ab" , "ba" , "bb", "ca" , "cb" 라고 가정한다면  
 3개의 파티션이 있을 경우 각 파티션은 두개의 key 에 해당하는 값을 나눠서 가져간다.  
 
-2. 다음 방법은 메세지를 보낸 후 callback 메세지를 받는 방법이다.  
+#### 2. 다음 방법은 메세지를 보낸 후 callback 메세지를 받는 방법이다.  
 이렇게 쓰일때는  
 props.put(ProducerConfig.ACKS_CONFIG, "all");  
 같이 모든 메세지가 정상적으로 보내지고 난 후에 다른 작업을 할때 사용된다.
@@ -231,3 +239,121 @@ props.put(ProducerConfig.ACKS_CONFIG, "all");
 
 ## consumer
 
+#### 1. 메세지를 받는 가장 간단한 방법 @KafkaListener(topics = "토픽명")
+```java
+
+    @KafkaListener(topics = "${topic.cloudInstance}")
+    public void listen(@Payload String message, Consumer<?, ?> consumer, ConsumerRecord<?, ?> consumerRecord) {
+        // 데이터 베이스에 값을 넣을 경우에는 데이터를 저장 후에 수동 커밋을 해준다.
+        consumer.commitAsync();
+        LOG.info("listen record='{}' message='{}'", consumerRecord.offset() , message);
+    }
+
+
+    /**
+     * 특정 파티션의 데이터를 가져오는 방법
+     */
+    @KafkaListener(topicPartitions
+            = @TopicPartition(topic = "${topic.cloudInstance}", partitions = { "${topic.cloudInstance.partition}" })
+            , groupId = "bar")
+    public void listenWithPartition(@Payload String message, ConsumerRecord<?, ?> consumerRecord) {
+        LOG.info("listenWithPartition record='{}' message='{}' partition='{}'", consumerRecord.offset() , message, consumerRecord.partition());
+    }
+
+    /**
+     * 특정 파티션을 받겠다고 선언을 안해 놓으면, consumer 수가 늘어날수록, 알아서 partition을 분배하여 간다.
+     */
+    @KafkaListener(topics = "${topic.cloudInstance}")
+    public void listenWithOutPartition(@Payload String message, ConsumerRecord<?, ?> consumerRecord) {
+        LOG.info("listenWithPartition record='{}' message='{}' partition='{}'", consumerRecord.offset() , message, consumerRecord.partition());
+    }
+
+    /**
+     * 특정 클래스로 받으려면 아래와 같이 객체로 변환을 하면 된다.
+     * 주의점은 프로듀서쪽의 객체를 잘 마추어야 한다. - 별로 추천하지 않음
+     */
+    @KafkaListener(topics = "${topic.cloudInstance}")
+    public void listenByObject(@Payload String message, ConsumerRecord<?, ?> consumerRecord) {
+        CloudInstance cloudInstance = new Gson().fromJson(message, CloudInstance.class);
+        LOG.info("accountId='{}'  status='{}' " , cloudInstance.accountId , cloudInstance.status );
+    }
+
+
+    /**
+     * 특정 파티션의 특정 오프셋으로 부터 토픽을 시작하는 방법
+     */
+    @KafkaListener(topicPartitions
+            = @TopicPartition(topic = "${topic.cloudInstance}",
+            partitionOffsets = {
+                    @PartitionOffset(partition = "${topic.cloudInstance.partition}" , initialOffset = "110" )
+            }  )
+            , groupId = "bar1")
+    public void listenWithSpecificOffset(@Payload String message, ConsumerRecord<?, ?> consumerRecord) {
+        LOG.info("listenWithSpecificOffset record='{}' message='{}' partition='{}'", consumerRecord.offset() , message, consumerRecord.partition());
+    }
+
+    /**
+     * 이 아래 부분은 메세지를 받을때 선언된 Factory를 지정하는데
+     * filterKafkaListenerContainerFactory 에는 특정 문구가 포함된 메세지는 거절하도록 구현되어있음
+     */
+    @KafkaListener(
+            topics = "${topic.cloudInstance}",
+            containerFactory = "filterKafkaListenerContainerFactory")
+    public void listen2(String message, ConsumerRecord<?, ?> consumerRecord) {
+        LOG.info("value='{}' ", consumerRecord.value());
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, String> filterKafkaListenerContainerFactory() {
+
+        ConcurrentKafkaListenerContainerFactory<String, String> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(consumerFactory());
+        factory.setRecordFilterStrategy(
+                // 해당 메세지를 무시한다.
+                record -> record.value().contains("Crash"));
+        return factory;
+    }
+```
+
+#### 2. 데이터를 모아서 받는 방법
+```java
+     /**
+     * 이 아래 부분은 10초단위로 데이터를 묶어서 메세지를 pull 한다.
+     * AUTO_OFFSET_RESET_CONFIG 내용이 없어서 시작할때마다 처음부터 모든 데이터를 가져온다.
+     */
+
+    @Bean
+    public void consume(){
+        KafkaConsumer<String, String> consumer = createKafkaConsumer();
+
+        while (true) {
+            int second = 10;
+            ConsumerRecords<String, String> records = consumer.poll(ofSeconds(second));
+
+            Map<TopicPartition, OffsetAndMetadata> offsetsToCommit = new HashMap<>();
+
+            for (TopicPartition partition : records.partitions()) {
+                List<ConsumerRecord<String, String>> partitionedRecords = records.records(partition);
+
+                for(ConsumerRecord<String, String> record : partitionedRecords){
+                    LOG.info("offset='{}' value='{}' ", record.offset(), record.value());
+                }
+            }
+
+            LOG.info("===================== {} 초 여백 ==================== " , second);
+        }
+    }
+    private  KafkaConsumer<String, String> createKafkaConsumer() {
+        Properties props = new Properties();
+        props.put(BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(GROUP_ID_CONFIG, "foo");
+        props.put(ENABLE_AUTO_COMMIT_CONFIG, "false");
+        props.put(ISOLATION_LEVEL_CONFIG, "read_committed");
+        props.put(KEY_DESERIALIZER_CLASS_CONFIG, "org.apache.kafka.common.serialization.StringDeserializer");
+        props.put(VALUE_DESERIALIZER_CLASS_CONFIG, "org.apache.kafka.common.serialization.StringDeserializer");
+
+        KafkaConsumer<String, String> consumer = new KafkaConsumer<>(props);
+        consumer.subscribe(singleton(cloudInstance));
+        return consumer;
+    }
+```
