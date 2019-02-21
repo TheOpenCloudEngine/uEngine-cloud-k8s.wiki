@@ -119,3 +119,39 @@ incubator/kafka 로 kafka 설치시 PersistentVolume 을 생성하여서 해당 
 kubectl get pv
 kubectl get pvc -n kafka
 ```
+
+## 로그 저장 공간 확장 (pv upgrade)
+#### # 아래 방법은 kubernetes 1.11 버전부터 가능한 방법이다.
+> 이전버전에서 작업시에는 kube-apiserver 에서 kubelet --feature-gates="ExpandPersistentVolumes=true" 라는 복잡한 과정을 거쳐야함
+
+#### 1.StorageClass를 생성해서 allowVolumeExpansion: true 를 준다  
+이 옵션이 설정되어있는 Storage 만 pvc 의 storage가 수정이가능하다
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: standard
+parameters:
+  # aws 에서 type은 gp2(범용SSD), sc1(콜드HDD) 등이 있다.
+  type: gp2  
+# AWS EBS, GCE PD, Azure Disk ...
+provisioner: kubernetes.io/aws-ebs
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+```
+
+#### 2. 사이즈를 늘리려는 pv 와 pvc 를 조회하여 수정하여 준다.
+적용후 약간의 시간이 걸린다. ( 대략 3분 )
+```yaml
+spec:
+  resources:
+    requests:
+      storage: 5Gi ---->> 10Gi 수정가능
+```
+
+#### 3. kubectl get pv 를 하여 변경된 내용을 확인한다.
+#### 4. po 안쪽으로 들어가서 df -h 명령어를 실행하여 log 폴더가 늘어났는지를 확인한다.
+#### 5. pod 가 이미 연결이 되어있어서 기존값인 5Gi 로 데이터가 보인다.
+#### 6. kubectl get pvc -n kafka 을 하였을때도 아직 5Gi 로 보인다.
+#### 7. pod 재시작 or 카프카를 삭제하는 순간 변경된 값으로 pvc 가 셋팅된게 보인다.
+
