@@ -135,6 +135,11 @@ save 60 10000   60초(1분) 동안 10000번 이상 key 변경이 발생하면 �
 
 1. Redis 설치  
 ```shell
+➜  ~ helm install --name my-redis \
+  --set password=secretpassword \
+  --set master.disableCommands='' \
+    stable/redis
+
 ➜  ~ kubectl get po -l app="redis"
 NAME                              READY   STATUS    RESTARTS   AGE
 my-redis-master-0                 1/1     Running   0          2d
@@ -177,14 +182,9 @@ pod 삭제 후 다시 설치시 data 가 load 되는지를 확인한다.
 ~ kubectl exec -it my-redis-master-0 /bin/bash
 I have no name!@my-redis-master-0:/$ df -h
 Filesystem      Size  Used Avail Use% Mounted on
-overlay         120G  6.2G  109G   6% /
-tmpfs           2.0G     0  2.0G   0% /dev
-tmpfs           2.0G     0  2.0G   0% /sys/fs/cgroup
-/dev/xvda2      120G  6.2G  109G   6% /health
+....
 /dev/xvdbg      7.9G   36M  7.8G   1% /data
-shm              64M     0   64M   0% /dev/shm
-tmpfs           2.0G   12K  2.0G   1% /run/secrets/kubernetes.io/serviceaccount
-tmpfs           2.0G     0  2.0G   0% /sys/firmware
+....
 I have no name!@my-redis-master-0:/$ cd /data
 I have no name!@my-redis-master-0:/data$ ls -al
 total 32
@@ -194,3 +194,67 @@ drwxr-xr-x 1 root root  4096 Feb 25 04:48 ..
 drwxrwS--- 2 root 1001 16384 Feb 22 02:45 lost+found
 I have no name!@my-redis-master-0:/data$
 ```
+
+2. key 생성 후 SAVE 명령어를 실행하여 데이터 저장
+```shell
+~ kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+127.0.0.1:6379> set key2 data1
+127.0.0.1:6379> set key3 data2
+127.0.0.1:6379> SAVE
+OK
+```
+```shell
+~ kubectl exec -it my-redis-master-0 /bin/bash
+I have no name!@my-redis-master-0:/$ cd /data
+I have no name!@my-redis-master-0:/data$ ls -al
+## 176 > 206 으로 데이터가 늘어났음 (저장 확인)
+-rw-r--r-- 1 1001 1001   206 Feb 25 05:21 dump.rdb
+```
+
+3. pod 삭제
+```shell
+➜  ~ kubectl delete po my-redis-master-0
+```
+
+4. my-redis-master 재시작 후 데이터 확인  
+```shell
+127.0.0.1:6379> keys *
+1) "key2"
+2) "key3"
+```
+
+결과 >> 데이터를 저장 후 pod 가 삭제되어도 pod 가 재 실행시 같은 PV 를 바라보고 있기때문에  
+정상적으로 데이터가 나오는 것을 확인 할 수있다.  
+
+### 3) TEST 시나리오 3  
+3번 시나리오는 redis 를 완전히 삭제 후, 같은 이름으로 재 설치를 하는 case 이다.  
+같은 이름으로 재설치를 하게되면 PV 의 이름이 같기때문에 같은 데이터 경로를 바라보기 때문에  
+재설치 후 key 값을 조회시 2번시나리오에서 테스트 했던 데이터가 그대로 보여질 것으로 예측된다.  
+
+1. my-redis 제거  및 재설치
+```shell
+➜  ~ helm delete my-redis --purge  
+➜  ~ helm install --name my-redis \
+  --set password=secretpassword \
+  --set master.disableCommands='' \
+    stable/redis
+```
+
+2. rdb data 확인
+```shell
+~ kubectl exec -it my-redis-master-0 /bin/bash
+I have no name!@my-redis-master-0:/$ cd /data
+I have no name!@my-redis-master-0:/data$ ls -al
+-rw-rw-r-- 1 1001 1001   206 Feb 25 05:21 dump.rdb
+```
+
+3. 실제 데이터 확인
+```shell
+➜  ~ kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+127.0.0.1:6379> keys *
+1) "key2"
+2) "key3"
+```
+
+
+
