@@ -127,4 +127,43 @@ save 900 1   900초(15분) 동안 1번 이상 key 변경이 발생하면 저장
 save 300 10   300초(5분) 동안 10번 이상 key 변경이 발생하면 저장  
 save 60 10000   60초(1분) 동안 10000번 이상 key 변경이 발생하면 저장  
 
+## 5. Redis 설치후 pod 삭제 및 Redis 전체 삭제 및 재설치시 기존 데이터 load 여부 Test
+
+#### test 시나리오 1
+기본으로 redis 설치 후 master pod 를 삭제하면 replicas 에 의하여 master pod 가 다시 생성된다.  
+이때 정상적으로 기존에 저장되어있는 값을 가져오는지 test 한다.  
+
+1. Redis 설치  
+```shell
+➜  ~ kubectl get po -l app="redis"
+NAME                              READY   STATUS    RESTARTS   AGE
+my-redis-master-0                 1/1     Running   0          2d
+my-redis-slave-5c4755c6b6-ntzj6   1/1     Running   0          2d
+```
+2. Redis 에 데이터 주입  
+```shell
+~ kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+127.0.0.1:6379> set key2 data1
+127.0.0.1:6379> set key3 data2
+```
+3. 데이터 확인  
+```shell
+127.0.0.1:6379> keys *
+1) "key2"
+2) "key3"
+```
+4. pod 삭제
+```shell
+➜  ~ kubectl delete po my-redis-master-0
+```
+
+5. my-redis-master 재시작 후 데이터 확인  
+```shell
+127.0.0.1:6379> keys *
+(empty list or set)
+```
+
+결과 >> 데이터가 모두 삭제 되는 것을 볼 수있다.  
+이는 RDB 로 데이터를 저장시 SAVE 명령어가 호출된적이 없기때문에,  
+메모리 상에서만 데이터가 존재하고, 재시작시 모든 데이터는 날라간다.  
 
