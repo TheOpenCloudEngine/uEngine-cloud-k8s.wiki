@@ -14,6 +14,15 @@ helm repo add incubator http://storage.googleapis.com/kubernetes-charts-incubato
 helm install --name my-kafka --namespace kafka incubator/kafka
 ```
 
+2.1 helm 설치가 안되어있다면 아래 스크립트 실행
+```
+curl https://raw.githubusercontent.com/kubernetes/helm/master/scripts/get | bash
+kubectl --namespace kube-system create sa tiller
+kubectl create clusterrolebinding tiller --clusterrole cluster-admin --serviceaccount=kube-system:tiller
+helm init --service-account tiller
+helm repo update
+```
+
 3. 제거
 ```
 # --purge 옵션으로 관련된 모든 정보를 지운다. 
