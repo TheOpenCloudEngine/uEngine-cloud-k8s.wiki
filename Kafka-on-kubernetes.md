@@ -14,7 +14,7 @@ helm repo add incubator http://storage.googleapis.com/kubernetes-charts-incubato
 helm install --name my-kafka --namespace kafka incubator/kafka
 ```
 
-2.1 helm 설치가 안되어있다면 아래 스크립트 실행
+2-1 helm 설치가 안되어있다면 아래 스크립트 실행
 ```
 curl https://raw.githubusercontent.com/kubernetes/helm/master/scripts/get | bash
 kubectl --namespace kube-system create sa tiller
