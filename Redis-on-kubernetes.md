@@ -321,3 +321,19 @@ key3
 $5
 data2
 ```
+
+
+## 6. pub/sub 방식으로 사용
+1) No persistence
+
+Redis pub sub은 지속적이지 않습니다.  
+메시지는 Subscriber에게 직접 전달된 후 삭제되며, 메모리 또는 디스크에 기록이 남지 않습니다.  
+pub sub은 오직 새로운 메시지 전달만 용이하게 한다는 점에서 live stream과 같습니다.  
+
+2) No delivery guarantees
+
+pub sub 모델에서 Subscriber가 메시지 받는 것을 보장하지는 않습니다.  
+예를 들어 Subscriber의 네트워크에 문제가 생기면, 메시지를 읽는데 실패할 것입니다.  
+즉, Subscriber가 만약 메시지를 놓쳤다면, 메시지를 받을 수 없습니다.  
+출처: https://victorydntmd.tistory.com/249 [victolee]  
+
