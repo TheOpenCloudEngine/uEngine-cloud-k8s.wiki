@@ -129,7 +129,7 @@ save 60 10000   60초(1분) 동안 10000번 이상 key 변경이 발생하면 �
 
 ## 5. Redis 설치후 pod 삭제 및 Redis 전체 삭제 및 재설치시 기존 데이터 load 여부 Test
 
-#### test 시나리오 1
+### 1) TEST 시나리오 1
 기본으로 redis 설치 후 master pod 를 삭제하면 replicas 에 의하여 master pod 가 다시 생성된다.  
 이때 정상적으로 기존에 저장되어있는 값을 가져오는지 test 한다.  
 
@@ -167,3 +167,30 @@ my-redis-slave-5c4755c6b6-ntzj6   1/1     Running   0          2d
 이는 RDB 로 데이터를 저장시 SAVE 명령어가 호출된적이 없기때문에,  
 메모리 상에서만 데이터가 존재하고, 재시작시 모든 데이터는 날라간다.  
 
+### 2) TEST 시나리오 2  
+시나리오 1번에서 SAVE 명령어가 실행이 안되서 모든 데이터가 날라갔으니  
+key 생성 후 SAVE 명령어를 호출 한 후, 생성되는 rdb 파일을 확인 한 후,  
+pod 삭제 후 다시 설치시 data 가 load 되는지를 확인한다.  
+
+1. rdb data 확인
+```shell
+~ kubectl exec -it my-redis-master-0 /bin/bash
+I have no name!@my-redis-master-0:/$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         120G  6.2G  109G   6% /
+tmpfs           2.0G     0  2.0G   0% /dev
+tmpfs           2.0G     0  2.0G   0% /sys/fs/cgroup
+/dev/xvda2      120G  6.2G  109G   6% /health
+/dev/xvdbg      7.9G   36M  7.8G   1% /data
+shm              64M     0   64M   0% /dev/shm
+tmpfs           2.0G   12K  2.0G   1% /run/secrets/kubernetes.io/serviceaccount
+tmpfs           2.0G     0  2.0G   0% /sys/firmware
+I have no name!@my-redis-master-0:/$ cd /data
+I have no name!@my-redis-master-0:/data$ ls -al
+total 32
+drwxrwsr-x 3 root 1001  4096 Feb 25 04:49 .
+drwxr-xr-x 1 root root  4096 Feb 25 04:48 ..
+-rw-r--r-- 1 1001 1001   176 Feb 25 04:49 dump.rdb
+drwxrwS--- 2 root 1001 16384 Feb 22 02:45 lost+found
+I have no name!@my-redis-master-0:/data$
+```
