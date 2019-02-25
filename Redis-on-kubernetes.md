@@ -51,3 +51,48 @@
 	> 참고: http://bcho.tistory.com/654  
 	>  https://redis.io/topics/persistence
 
+## 3. 레디스 클러스터 구성  
+
+> https://github.com/helm/charts/tree/master/stable/redis  
+```
+## redis password 를 secretpassword 로 사용  
+## master.disableCommands는 기본적으로 FLUSHALL, FLUSHDB 가 설정되어있는 상태이다. 해당 명령어를 사용하려면  
+## master.disableCommands='' 으로 설정을 해줘야 한다.  
+## redis cluster 는 default 로 RDB 로 설정이 되어있음
+## configmap='appendonly yes' 설정시 AOF 파일을 설정하고, AOF 파일이 없을 경우 RDB를 바라본다.  
+
+helm install --name my-redis \
+  --set password=secretpassword \   
+  --set master.disableCommands='' \
+  --set configmap='appendonly yes' \
+    stable/redis
+```
+
+### helm 으로 설치시 여러가지 옵션이 가능한데 그중 중요 옵션만 설명
+
+#### # 기존 PVC 를 사용하려면 다음과 같이 셋팅
+```
+--set persistence.existingClaim=PVC_NAME
+```
+#### # AOF 를 사용하려면
+```
+--set configmap='appendonly yes'
+```
+
+### 설치 후 Redis 접근 명령어
+```
+# Cli 접근
+kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+
+# bash 접근
+kubectl exec -it my-redis-master-0 /bin/bash
+```
+
+### 스케일 업
+```
+## Redis 는 마스터 노드는 1개이고 slave 에 마스터 노드의 데이터를 복제하는 구조이다.
+## 마스터 노드가 죽으면 slave는 master로 승격을 하는 구조여서  
+## 안전한 운영을 위하여 1 master, 2 slave 를 사용한다.  
+kubectl scale --replicas 2 deployment my-redis-slave 
+```
+
