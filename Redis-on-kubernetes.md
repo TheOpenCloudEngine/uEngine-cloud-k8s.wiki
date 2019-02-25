@@ -256,5 +256,68 @@ I have no name!@my-redis-master-0:/data$ ls -al
 2) "key3"
 ```
 
+### 4) TEST 시나리오 4  
+설치시 AOF 옵션을 주어서 AOF 와 RDB 를 혼용해서 사용하는 경우이다.  
+이럴때 데이터는 AOF 를 먼저 읽어서 가져와서 data 를 load 하고, 필요시 snapshot 을 떠서 rdb 로 저장을 해서 사용 가능하다.  
+시나리오 3번과 같은 결과값을 가진다.  
+여기서는 생성되는 파일을 확인 해 보고, 파일의 내용을 읽는 test 를 진행할 것이다.  
 
 
+1. AOF 옵션을 주어서 redis 설치
+```shell
+➜  ~ helm delete my-redis --purge
+release "my-redis" deleted
+➜  ~ helm install --name my-redis \
+  --set password=secretpassword \
+  --set master.disableCommands='' \
+  --set configmap='appendonly yes' \
+    stable/redis
+```
+
+2. 생성 파일 확인
+```shell
+➜  ~ kubectl exec -it my-redis-master-0 /bin/bash
+I have no name!@my-redis-master-0:/$ cd /data
+I have no name!@my-redis-master-0:/data$ ls -al
+total 28
+drwxrwsr-x 3 root 1001  4096 Feb 25 05:37 .
+drwxr-xr-x 1 root root  4096 Feb 25 05:36 ..
+-rw-r--r-- 1 1001 1001     0 Feb 25 05:36 appendonly.aof
+-rw-r--r-- 1 1001 1001   176 Feb 25 05:37 dump.rdb
+drwxrwS--- 2 root 1001 16384 Feb 22 02:45 lost+found
+```
+** !! configmap 에 데이터를 설정하게 되면 기존의 데이터는 초기화 된다. **
+** appendonly.aof 파일이 생성된 것을 확인 할 수있다. (파일명은 설정을 통하여 변경 가능하다) **
+
+3. 데이터 생성
+```shell
+~ kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+127.0.0.1:6379> set key2 data1
+127.0.0.1:6379> set key3 data2
+
+```
+
+4. 파일에 데이터 확인
+```
+I have no name!@my-redis-master-0:/data$ ls -al
+total 32
+drwxrwsr-x 3 root 1001  4096 Feb 25 05:37 .
+drwxr-xr-x 1 root root  4096 Feb 25 05:36 ..
+-rw-r--r-- 1 1001 1001    91 Feb 25 05:44 appendonly.aof
+-rw-r--r-- 1 1001 1001   176 Feb 25 05:37 dump.rdb
+
+I have no name!@my-redis-master-0:/data$ cat appendonly.aof
+$3
+set
+$4
+key2
+$5
+data1
+*3
+$3
+set
+$4
+key3
+$5
+data2
+```
