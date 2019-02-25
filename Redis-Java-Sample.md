@@ -290,7 +290,8 @@ public class PubSubTestController {
 
 > 메세지를 publish 하게 되면 구독하고있는 모든 Subscriber 에게 메세지가 전달된다.  
 > Subscriber가 메시지 받는 것을 보장하지는 않는다.
-````
+
+```shell
 ## http 로 메세지 전달받는지 확인한다.  
 http http://localhost:8280/pubsub/send\?message\=hello  
 
@@ -298,7 +299,7 @@ http http://localhost:8280/pubsub/send\?message\=hello
 Message received: hello 라고 뜬다.
 ```
 
-```
+```shell
 ## redis-cli에서 messageQueue 채널을 구독하여, 메시지가 오는지 확인   
 kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
 > pubsub channels            :  채널 목록을 확인  
