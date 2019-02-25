@@ -18,3 +18,7 @@ spec:
       - name: dowork-pod
         image: sanaloveyou/jobconsume:v1
 ```
+
+
+kubectl apply -f dowork-deploy.yaml
+로 deploy 생성
