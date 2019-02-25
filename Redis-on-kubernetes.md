@@ -4,7 +4,7 @@
 
 ## 2. 레디스 주요 스팩 정리
 
-### 1. 단일 인스턴스, 센티넬(Sentinel), 클러스터(Cluster) 세가지 모드로 설치가 가능하다.  
+### 1) 단일 인스턴스, 센티넬(Sentinel), 클러스터(Cluster) 세가지 모드로 설치가 가능하다.  
 	- 기본적으로 단일인스턴스도 high availability 을 보장한다.  
 	- 레디스는 마스터에서 슬레이브로 단방향 비동기 복제(unidirectional asynchronous replication)를 사용한다.  
 	- 센티넬(Sentinel)  
@@ -32,7 +32,7 @@
 	  처음 접근하기에 사용이 간편하고 버그에 대한 피드백도 빠른편, 그리고 여러가지 기능을 붙이지 않는 것도 장점이다  
 	  (출처: http://blessldk.blogspot.com/2016/05/redis-java.html)  
 
-### 2. 데이터 지속성 Persistence 관점에서 두가지로 설정이 가능하다.  
+### 2) 데이터 지속성 Persistence 관점에서 두가지로 설정이 가능하다.  
 	- 스냅샷(RDB file 포함), 로그 변경( AOF 사용 - append only file )  
 	- 스냅샷  
 		: 일정시간별로 특정 시점 복구를 위한 스냅샷을 찎는다.  
@@ -50,6 +50,7 @@
 		이렇게 하면 서버가 restart될 때 백업된 snapshot을 reload하고, 소량의 AOF 로그만 replay하면 되기 때문에, restart 시간을 절약하고 데이타의 유실을 방지할 수 있다.  
 	> 참고: http://bcho.tistory.com/654  
 	>  https://redis.io/topics/persistence
+
 
 ## 3. 레디스 클러스터 구성  
 
@@ -80,9 +81,15 @@ helm install --name my-redis \
 ```
 
 ### 설치 후 Redis 접근 명령어
-```
+```sh
 # Cli 접근
 kubectl exec -it my-redis-master-0 -- redis-cli -a secretpassword
+
+## 키 확인
+> keys *
+
+## 전체 삭제 (기본 설치시에는 전체삭제 커맨드는 막혀있는 상태이다. master.disableCommands='' 옵션을 주어야 삭제가 가능하다)
+> FLUSHALL
 
 # bash 접근
 kubectl exec -it my-redis-master-0 /bin/bash
@@ -93,6 +100,31 @@ kubectl exec -it my-redis-master-0 /bin/bash
 ## Redis 는 마스터 노드는 1개이고 slave 에 마스터 노드의 데이터를 복제하는 구조이다.
 ## 마스터 노드가 죽으면 slave는 master로 승격을 하는 구조여서  
 ## 안전한 운영을 위하여 1 master, 2 slave 를 사용한다.  
+
 kubectl scale --replicas 2 deployment my-redis-slave 
 ```
+
+## 4. 데이터 저장 공간  
+
+### # stable/redis 를 설치시 PVC 로 8 Gi 를 요청한다.  
+```sh
+kubectl get pvc
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   
+STORAGECLASS   AGE
+redis-data-my-redis-master-0             Bound    pvc-d5f71590-364b-11e9-a568-02910c21b398   8Gi        RWO            
+gp2            3d
+```
+설치후 데이터 저장장소는 /data 로 PV 와 연결이 된다.  
+
+### # RDB 사용시
+레디스 강제로 데이터 저장 명령어 SAVE  
+해당 명령어를 사용하면 /data 폴더에 dump.rdb 파일이 생성된다.  
+파일명은 변경이 불가능함  
+
+주기적으로 데이터를 SAVE 하는 스크립트를 작성하려면  
+redis.conf 파일에  
+save 900 1   900초(15분) 동안 1번 이상 key 변경이 발생하면 저장  
+save 300 10   300초(5분) 동안 10번 이상 key 변경이 발생하면 저장  
+save 60 10000   60초(1분) 동안 10000번 이상 key 변경이 발생하면 저장  
+
 
