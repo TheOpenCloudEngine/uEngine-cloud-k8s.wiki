@@ -1,7 +1,7 @@
 ## istio install
 - 1 helm 설치 
 ```shell
->helm install install/kubernetes/helm/istio --name istio --namespace istio-system
+> helm install install/kubernetes/helm/istio --name istio --namespace istio-system
 ````
 
 - 2 cli 설치
@@ -17,7 +17,7 @@
 # istioctl 을 사용할수 있도록 path 를 등록 한다.
 > export PATH=$PWD/bin:$PATH
 
-# istio 를 설치하는건 기본적으로 커스텀 리소스를 정의할수 있는 customresourcedefinition을 먼서 설치한다.
+# istio 를 설치하는건 기본적으로 커스텀 리소스를 정의할수 있는 customresourcedefinition을 먼저 설치한다.
 > kubectl apply -f install/kubernetes/helm/istio/templates/crds.yaml
 
 # 그 후에 옵션별로 istio 를 인스톨 할수 있는데 그중에 TLS authentication between sidecars 할수있는 아래 옵션으로 설치한다
