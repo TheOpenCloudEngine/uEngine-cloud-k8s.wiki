@@ -46,7 +46,7 @@
 
 아래는 istio inject 된 pod 를 조회한 것이다.  
 container 를 확인해본다.  
-````shell
+```shell
 > kubectl get po serviceapi-5b475848b8-6hv7x -o yaml
 ...
 containerStatuses:
@@ -61,6 +61,7 @@ containerStatuses:
     ...
 ...
 ```
+
 
 ### # 특정 namespace 에 pod가 create 시 자동으로 inject 되도록 설정하는 auto-injection 방법  
 ```shell
@@ -78,3 +79,7 @@ istio-system    Active   1d    disabled
 > kubectl label namespace default istio-injection-
 
 ```
+
+## uEngine cloud k8s 프로젝트를 istio 로 inject 하기
+
+
