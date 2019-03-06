@@ -1,1 +1,14 @@
-Welcome to the uEngine-cloud-k8s wiki!
+Welcome to the uEngine-cloud-k8s wiki!  
+아래 설명들은 모두 kubernetes 를 기반으로 설명한다.
+
+### # kafka
+1. [[Kafka-on-kubernetes]]
+
+### # redis
+1. [[Redis-on-kubernetes]]
+1. [[Redis-Java-Sample]]
+
+### # istio
+1. istio install 및 설정옵션
+1. 분산 트레이싱 Jaeger
+1. Visualizing Mash Kiali
