@@ -29,3 +29,17 @@ jaeger-query       LoadBalancer   100.64.66.203    xxx            16686:31884/TC
 tracing            LoadBalancer   100.70.238.245   xxx            80:30008/TCP                 1d
 zipkin             ClusterIP      100.69.43.85     <none>         9411/TCP                     1d
 ```
+
+### 접속
+아래의 3가지 방법으로 접속이 가능하다.  
+- 1 port-forwarding 방식으로 로컬로 접속
+```shell
+> kubectl port-forward -n istio-system $(kubectl get pod -n istio-system -l app=jaeger -o jsonpath='{.items[0].metadata.name}') 16686:16686 &
+```
+http://localhost:16686
+
+- 2 jaeger-query 를 LoadBalancer 로 변경 후 해당 http://<EXTERNAL-IP>:16686 으로 접속
+- 3 tracing 을 LoadBalancer 로 변경 후 해당 http://<EXTERNAL-IP>:80 으로 접속
+
+나중에 kiali 를 설치할적에 해당 url 이 필요하니, 2번과 3번으로 설정하여 쓰는 것을 추천한다.  
+
