@@ -6,7 +6,7 @@ Welcome to the uEngine-cloud-k8s wiki!
 
 ### # redis
 1. [[Redis-on-kubernetes]]
-1. [Redis Java 예제]([Redis-Java-Sample])
+1. [Redis Java 예제](Redis-Java-Sample)
 
 ### # istio
 1. istio install 및 설정옵션
