@@ -9,6 +9,6 @@ Welcome to the uEngine-cloud-k8s wiki!
 1. [Redis Java 예제](Redis-Java-Sample)
 
 ### # istio
-1. istio install 및 설정옵션
-1. 분산 트레이싱 Jaeger
-1. Visualizing Mash Kiali
+1. [istio install 및 설정옵션](Install Istio and Setting)
+1. [분산 트레이싱 Jaeger](Jaeger on Istio)
+1. [Visualizing Mash Kiali](Kiali on Istio)
