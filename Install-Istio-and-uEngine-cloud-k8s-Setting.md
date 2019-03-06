@@ -81,7 +81,7 @@ istio-system    Active   1d    disabled
 ```
 
 ## uEngine cloud k8s 프로젝트를 istio 로 inject 하기
-1. istio inject app  
+- 1 istio inject app  
 위의 설정에서 default namespace 에 auto inject 를 걸어놨으니 default 로 helm 배포하면 된다.  
 다만 requirements 에 있는 kafka 나 redis, db 등은 추후 설정을 하기로 하고 requirements.yaml 에 있는 내용을  
 모두 제거 한 뒤에 kafka 와 redis 는 inject 를 안하는 버전으로 설치를 하였다.  
@@ -99,7 +99,7 @@ serviceapi-5b475848b8-6hv7x                2/2     Running   1          5h
 serviceui-675b7fdd4f-bhpk6                 2/2     Running   0          1d
 ```
 
-2. egress 설정  
+- 2 egress 설정  
 istio 로 app 을 설치하게 되면 pod 에서 들어오고 나가는 모든 네트워크가 감시가 된다.  
 그리하여 외부로 호출을 할때는 호출을 가능케 해주는 egress 를 설정해야한다.  
 egress 는 istio 에서 kind: ServiceEntry 로 설정을 할 수 있다.  
@@ -158,11 +158,13 @@ spec:
       weight: 100
 ```
 
-3. kafka 연결
-istio 를 auth 가 있는 버전으로 설치시 (kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
-kafka 연결이 안된다.  
+- 3 kafka 연결
+istio 를 auth 가 있는 버전으로 설치시 kafka 연결이 안된다.  
+(kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
 incubator/kafka 로 설치시 내부에 TLS 설정이 되어있어서 두개가 충돌이 나는지.. 정확히는 모르겠으나...  
-kafka 를 연결하려면 TLS 가 없는 버전 (kubectl apply -f install/kubernetes/istio-demo.yaml) 으로 설치해야한다  
+kafka 를 연결하려면 TLS 가 없는 버전으로 설치해야한다.  
+(kubectl apply -f install/kubernetes/istio-demo.yaml)  
 
+- 4. Gateway 연결  
 
 
