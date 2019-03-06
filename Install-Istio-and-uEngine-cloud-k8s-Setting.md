@@ -6,7 +6,7 @@
 
 - 2 cli 설치
 ```shell
-3 버전을 명시해서 설치
+# 최신 버전 설치
 > curl -L https://git.io/getLatestIstio | sh -
 > cd istio-1.0.6
 
@@ -46,7 +46,7 @@
 
 아래는 istio inject 된 pod 를 조회한 것이다.  
 container 를 확인해본다.  
-````
+````shell
 > kubectl get po serviceapi-5b475848b8-6hv7x -o yaml
 ...
 containerStatuses:
