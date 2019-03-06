@@ -20,6 +20,10 @@ istio 설치시 istio-demo.yaml or istio-demo-auth.yaml template 으로 설치�
 설치 버전은 istio 버전에 따라서 자동으로 올라간다.  
 예를들어 istio 1.0.5 버전 설치시 jaeger 도 1.5 버전으로 설치가 된다.  
 
+> 참고 : 개별 설치시 아래 site 를 참고하여 설치하면 됨  
+> docker 설치 : https://github.com/jaegertracing/jaeger-kubernetes  
+> helm 설치 : https://github.com/helm/charts/tree/master/incubator/jaeger  
+
 ```shell
 > kubectl get svc -n istio-system -l app=jaeger
 NAME               TYPE           CLUSTER-IP       EXTERNAL-IP    PORT(S)                      AGE
