@@ -53,7 +53,7 @@ EOF
 이것을 사용하려면 아래와 같이 jaegerURL과 grafanaURL 을 설정을 하던가  
 혹은 최초 설치시 환경변수로 등록을 해 놓아도 된다.  
 
-> ## 설치 전에 JAEGER_URI, GRAFANA_URI 을 환경변수로 등록을 하면 입력되어 설치된다.  
+> 설치 전에 JAEGER_URI, GRAFANA_URI 을 환경변수로 등록을 하면 입력되어 설치된다.  
 > export GRAFANA_URL=grafana:3000  
 > export JAEGER_URL=jaeger-query:16686  
 
