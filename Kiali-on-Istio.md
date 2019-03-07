@@ -81,4 +81,5 @@ Visit http://localhost:20001
 
 아래 그림은 uEngine-cloud-k8s 가 통신되는 모습이다.  
 
-<img width="1318" alt="2019-03-05 11 30 45" src="https://user-images.githubusercontent.com/3138379/53938918-ff3e9480-40f4-11e9-9528-76ce5b50a332.png">
+
+<img width="1336" alt="2019-03-07 4 22 59" src="https://user-images.githubusercontent.com/3138379/53939025-517fb580-40f5-11e9-9e69-ab10691c4f97.png">
