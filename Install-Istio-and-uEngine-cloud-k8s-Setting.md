@@ -155,7 +155,7 @@ spec:
         host: api.k8s.bzdvops.com
         port:
           number: 443
-      weight: 100
+      weight: 100 # 가중치 - 100% 
 ```
 
 - 3 kafka 연결
@@ -165,6 +165,6 @@ incubator/kafka 로 설치시 내부에 TLS 설정이 되어있어서 두개가 
 kafka 를 연결하려면 TLS 가 없는 버전으로 설치해야한다.  
 (kubectl apply -f install/kubernetes/istio-demo.yaml)  
 
-- 4. Gateway 연결  
+- 4 Gateway 연결  
 
 
