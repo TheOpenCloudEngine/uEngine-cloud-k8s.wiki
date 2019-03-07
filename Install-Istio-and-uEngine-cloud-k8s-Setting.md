@@ -159,10 +159,10 @@ spec:
 
 - 3 kafka 연결
 istio 를 auth 가 있는 버전으로 설치시 kafka 연결이 안된다.  
-> (kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
+x : (kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
 incubator/kafka 로 설치시 내부에 TLS 설정이 되어있어서 두개가 충돌이 나는지.. 정확히는 모르겠으나...  
 kafka 를 연결하려면 TLS 가 없는 버전으로 설치해야한다.  
-> (kubectl apply -f install/kubernetes/istio-demo.yaml)  
+o : (kubectl apply -f install/kubernetes/istio-demo.yaml)  
 
 - 4 Gateway 연결  
 kubernetes ingress 는 cluster 외부에서 오는 traffic 을 헨들링 하였으나,  
@@ -217,6 +217,8 @@ spec:
     tls: {}
 
 ```
+> 설명 :   
+> ingressgateway 로 들어오는 모든 80 port 요청은 serviceapi:8080 으로 라우팅 된다.  
 > 위에서 보이는 DestinationRule 은 아무 처리도 안하는 Rule 이다.  
 
 - 5 service api 접속 url  
