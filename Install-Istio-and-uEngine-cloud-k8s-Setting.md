@@ -103,7 +103,6 @@ serviceui-675b7fdd4f-bhpk6                 2/2     Running   0          1d
 istio 로 app 을 설치하게 되면 pod 에서 들어오고 나가는 모든 네트워크가 감시가 된다.  
 그리하여 외부로 호출을 할때는 호출을 가능케 해주는 egress 를 설정해야한다.  
 egress 는 istio 에서 kind: ServiceEntry 로 설정을 할 수 있다.  
-
 uEngine cloud k8s 프로젝트는 현재 2가지 외부로 나가는 경로가 존재한다.  
 첫번째로 DB 를 aws 의 RDS 를 사용한다.
 두번째로 k8s 의 pod, deploy 등을 조회하기 위하여 kubernetes api 를 https 로 호출을 한다.  
@@ -160,11 +159,72 @@ spec:
 
 - 3 kafka 연결
 istio 를 auth 가 있는 버전으로 설치시 kafka 연결이 안된다.  
-(kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
+> (kubectl apply -f install/kubernetes/istio-demo-auth.yaml)  
 incubator/kafka 로 설치시 내부에 TLS 설정이 되어있어서 두개가 충돌이 나는지.. 정확히는 모르겠으나...  
 kafka 를 연결하려면 TLS 가 없는 버전으로 설치해야한다.  
-(kubectl apply -f install/kubernetes/istio-demo.yaml)  
+> (kubectl apply -f install/kubernetes/istio-demo.yaml)  
 
 - 4 Gateway 연결  
+kubernetes ingress 는 cluster 외부에서 오는 traffic 을 헨들링 하였으나,  
+Istio 에서는 Gateway와 VirtualService 를 함께 사용하여 traffic 을 Mesh 한다.  
+Gateway는 L4-L6 기능 만 구성하고 (예 : 노출 할 포트, TLS 구성), 그 후에  
+VirtualService를 바인딩하여 게이트웨이에 들어오는 TCP 트래픽과 HTTP 요청을 제어 할수 있다.  
+DestinationRule은 VirtualService 라우팅이 발생한 후 요청에 적용 할 정책 집합을 구성한다.  
+아래와 같이 설정을 한다.  
 
+```yaml
+apiVersion: networking.istio.io/v1alpha3
+kind: Gateway
+metadata:
+  name: echo-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - hosts:
+    - '*'
+    port:
+      name: http
+      number: 80
+      protocol: HTTP
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: serviceapi
+spec:
+  gateways:
+  - echo-gateway
+  hosts:
+  - '*'
+  http:
+  - match:
+    - uri:
+        prefix: /  
+    route:
+    - destination:
+        host: serviceapi
+        port:
+          number: 8080
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: serviceapi
+spec:
+  host: serviceapi
+  trafficPolicy:
+    tls: {}
 
+```
+> 위에서 보이는 DestinationRule 은 아무 처리도 안하는 Rule 이다.  
+
+- 5 service api 접속 url  
+kubernetes ingress 사용시에는 nginx ingress 를 사용하여 ingress 를 생성 후 해당 External-IP 로 접속을 하였었다.  
+Istio Gateway 사용시에는 istio-ingressgateway 의 External-IP 를 사용하면 된다.  
+
+```shell
+> kubectl get svc -n istio-system -l app=istio-ingressgateway
+NAME                   TYPE           CLUSTER-IP     EXTERNAL-IP                                                                                                                                                                                
+istio-ingressgateway   LoadBalancer   100.68.25.xx   xxxxx-xxx.ap-northeast-2.elb.amazonaws.com   
+```
