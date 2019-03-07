@@ -69,3 +69,15 @@ EOF
     --name istio --namespace istio-system > $HOME/istio.yaml
 > kubectl apply -f $HOME/istio.yaml
 ```
+
+## 접속
+kiali 를 loadbalancer 로 설정을 하였는데 연결이 안된다.  
+원인은 필자도 잘 몰라서.. port-forward 방식으로 접속하였다.  
+```
+kubectl -n istio-system port-forward $(kubectl -n istio-system get pod -l app=kiali -o jsonpath='{.items[0].metadata.name}') 20001:20001
+
+```
+Visit http://localhost:20001
+
+아래 그림은 uEngine-cloud-k8s 가 통신되는 모습이다.  
+
