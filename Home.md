@@ -14,5 +14,4 @@ Welcome to the uEngine-cloud-k8s wiki!
 1. [Visualizing Mash Kiali](Kiali-on-Istio)  
 
 ### # loggregation
-1. install ELF
-1. ...
+1. [Set on Kibana](Set on Kibana)
