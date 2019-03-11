@@ -20,6 +20,7 @@ Welcome to the uEngine-cloud-k8s wiki!
 ### # 스피니커
 1. [[install spinnaker on eks]]
 1. [[spinnaker base usage]]
+1. [[spinnaker canary usage]]
 
 > 스피니커 참고 url  
 > http://a7abe35ec43a711e9a54c0a037f685d3-933961202.ap-northeast-2.elb.amazonaws.com:9000
