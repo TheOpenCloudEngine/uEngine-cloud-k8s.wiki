@@ -46,9 +46,9 @@ port 와 probe 까지 모두 등록하여 준다.
 
 6) 두개의 클러스터에 정상적으로 pod 들이 배포되는지 확인을 한다.  
 
-<img width="1136" alt="스크린샷 2019-03-11 오후 3 30 14" src="https://user-images.githubusercontent.com/3138379/54106537-e3e7c800-4419-11e9-8e4e-bd7d9eea2e58.png">
-Manual Judgment 모습
+<img width="1136" alt="스크린샷 2019-03-11 오후 3 30 14" src="https://user-images.githubusercontent.com/3138379/54106537-e3e7c800-4419-11e9-8e4e-bd7d9eea2e58.png">  
+Manual Judgment 모습  
 
 
-<img width="493" alt="스크린샷 2019-03-11 오후 3 30 22" src="https://user-images.githubusercontent.com/3138379/54106536-e3e7c800-4419-11e9-8b15-b93642600258.png">
-포드 배포된 모습
+<img width="493" alt="스크린샷 2019-03-11 오후 3 30 22" src="https://user-images.githubusercontent.com/3138379/54106536-e3e7c800-4419-11e9-8b15-b93642600258.png">  
+포드 배포된 모습  
