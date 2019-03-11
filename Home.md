@@ -15,3 +15,7 @@ Welcome to the uEngine-cloud-k8s wiki!
 
 ### # loggregation
 1. [[Set on Kibana]]
+
+
+### 스피니커
+http://a7abe35ec43a711e9a54c0a037f685d3-933961202.ap-northeast-2.elb.amazonaws.com:9000
