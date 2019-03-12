@@ -66,11 +66,12 @@ kubectl -n spinnaker run injector --image=alpine -- \
 ### # 정상작동 화면
 <img width="1088" alt="스크린샷 2019-03-12 오후 1 49 00" src="https://user-images.githubusercontent.com/3138379/54175524-95483580-44ce-11e9-8787-d2c0dd6be537.png">  
 
-<img width="779" alt="스크린샷 2019-03-12 오후 1 49 11" src="https://user-images.githubusercontent.com/3138379/54175522-95483580-44ce-11e9-919f-bdbb721c706c.png">  
-위의 prometheus 화면을 보면 알수있듯이  
-카나리 진행중에 canary, baseline 의 pod 를 생성하여서  
-해당 서비스를 호출하였을때 이 두개의 pod 로 연결을 하여 score 를 측정하고,  
-카나리로 지정해 놓은 시간이 지났을때 결과 값을 내어놓고, 해당 pod 는 삭제 된다.  
+<img width="504" alt="스크린샷 2019-03-12 오후 2 14 45" src="https://user-images.githubusercontent.com/3138379/54176197-3801b380-44d1-11e9-86de-ff4ec89b8b7a.png">  
+
+위의 prometheus 화면을 보면 알수있듯이   
+카나리 진행중에 canary, baseline 의 pod 를 생성하여서   
+해당 서비스를 호출하였을때 이 두개의 pod 로 연결을 하여 score 를 측정하고,   
+카나리로 지정해 놓은 시간이 지났을때 결과 값을 내어놓고, 해당 pod 는 삭제 된다.    
 
 
 <img width="1487" alt="스크린샷 2019-03-12 오후 1 49 47" src="https://user-images.githubusercontent.com/3138379/54175520-94af9f00-44ce-11e9-8009-9ab91aa753df.png">  
