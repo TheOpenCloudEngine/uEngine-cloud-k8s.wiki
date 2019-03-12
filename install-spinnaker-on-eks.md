@@ -74,7 +74,19 @@ cluster-admin 을 가진 sa 를 만들어서 eks 에 셋팅을 하여준다.
 ```
 
 ### # 그이외 정보 셋팅
-docker-registry ,  storage 등을 설정하고, 최종적으로  
-``` hal deploy apply ```
+
+
+docker-registry ,  storage 등을 설정하고, 
+
+가장 중요한 어느 클러스터에 배포를 할지 정한다.  
+여기서 설정한 클러스터에 spinnaker 가 배포될 것이다.  
+```
+hal config deploy edit --type distributed --account-name my-k8s-v2-account
+```
+
+최종적으로  
+``` 
+hal deploy apply 
+```
 반영하여 준다.  
 
