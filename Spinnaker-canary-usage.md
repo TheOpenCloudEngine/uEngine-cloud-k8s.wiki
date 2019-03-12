@@ -63,6 +63,12 @@ kubectl -n spinnaker run injector --image=alpine -- \
     http://sampleapp.default.svc.cluster.local:8080/; done"
 ```
 
+### # test 시 주의사항 1
+injector 를 돌리지 않으면 호출되는 값이 없기때문에 successRate 값을 75 아래로 줘도 Pass 로 값이 나와버린다.  
+
+
+
+
 ### # 정상작동 화면
 <img width="1088" alt="스크린샷 2019-03-12 오후 1 49 00" src="https://user-images.githubusercontent.com/3138379/54175524-95483580-44ce-11e9-8787-d2c0dd6be537.png">  
 
