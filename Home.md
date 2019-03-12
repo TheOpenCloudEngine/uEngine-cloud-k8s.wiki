@@ -23,4 +23,4 @@ Welcome to the uEngine-cloud-k8s wiki!
 1. [[Spinnaker canary usage]]
 
 > 스피니커 참고 url  
-> http://a0b45bca0446311e98d1a029f113c957-1005237763.ap-northeast-2.elb.amazonaws.com:9000
+> http://a4d96a8c6446a11e9a54c0a037f685d3-972176156.ap-northeast-2.elb.amazonaws.com:9000/
