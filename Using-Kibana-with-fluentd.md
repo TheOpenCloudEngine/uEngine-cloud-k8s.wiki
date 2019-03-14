@@ -3,9 +3,11 @@
 
 
 2. Fluentd 설치후 Kibana
-![2](https://user-images.githubusercontent.com/47841748/54334259-c197b980-4668-11e9-82fa-bce4580c933d.png)  
+![2 1](https://user-images.githubusercontent.com/47841748/54334757-4a632500-466a-11e9-9f56-5b6217978047.png)  
+
 
 3. Index Pattern 생성
+![2](https://user-images.githubusercontent.com/47841748/54334259-c197b980-4668-11e9-82fa-bce4580c933d.png)  
 ![3](https://user-images.githubusercontent.com/47841748/54334271-c8bec780-4668-11e9-9681-f6b2950a442d.png)  
 ![4](https://user-images.githubusercontent.com/47841748/54334276-cf4d3f00-4668-11e9-82f8-a387d41bdab7.png)  
 ![5](https://user-images.githubusercontent.com/47841748/54334285-d70ce380-4668-11e9-9013-80b61d26130e.png)  
