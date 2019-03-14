@@ -104,7 +104,7 @@ Spinnaker에서 자동화된 카나리아 분석은 여러 측정항목에서 �
 
 위의 이미지 처럼 카나리가 분석 완료된 후에, 더 높은 successRate (90) 값을 받아서 새롭게 pod 들이 배포가 되었다.  
 
-### # 카나리 실험 2
+### # 카나리 실험 1
 최초 sampleapp 을 successRate : 70 으로 주고 배포하였고,  
 두번째로 successRate : 60 으로 카나리 파이프라인을 실행하니 분석실패하면서 파이프라인이 죽어버렸다.  
 세번째로 successRate : 90 으로 카나리 파이프라인을 실행하니 분석성공과 동시에 successRate : 90으로  
@@ -126,6 +126,9 @@ prod pod 들이 배포가 되었다.
 <img width="1098" alt="스크린샷 2019-03-14 오후 2 05 49" src="https://user-images.githubusercontent.com/3138379/54332606-50550800-4662-11e9-98f1-fc708dd98f4e.png">
 
 
+### # 카나리 실험 2
+이번 실험은 최초 sampleapp 을 successRate : 40 으로 주고 배포한 후에  
+카나리 파이프라인을 successRate : 60 으로 실행을 해 보는 것이다.  
 
-
+역시나 Marginal(한계): 75 , Pass(통과): 95 값이 영향을 미치는지 테스트를 하기 위함이다.  
 
