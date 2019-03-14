@@ -82,4 +82,15 @@ injector 를 돌리지 않으면 호출되는 값이 없기때문에 successRate
 
 <img width="1487" alt="스크린샷 2019-03-12 오후 1 49 47" src="https://user-images.githubusercontent.com/3138379/54175520-94af9f00-44ce-11e9-8009-9ab91aa753df.png">  
 
+### # 카나리 작동 원리
+우선 카나리 파이프 라인을 실행하기 전에 base deploy 를 먼저 실행하여야 한다.  
+카나리 파이프 라인을 분석해보면  
+Deploy Baseline 은 기존에 돌아가고있는 (version=prod) 의 successRate 값을  
+env 에서 가져와서 하나의 pod 를 생성한다.  
+Deploy Canary 는 카나리 파이프 라인 시작시 입력받은 successRate 값을 받아서 pod 를 생성한다.  
+
+기존에 4개의 sampleapp pod 에 데이터가 전송되었다면, 카나리 파이프라인이 실행되면서 총 6개의 pod 에  
+실 데이터가 나누어져서 호출된다.  
+
+프로메테우스 화면에서 보여지는 y 축은 에러율인데..(responce_500 / (responce_500+responce_200) * 100)  
 
