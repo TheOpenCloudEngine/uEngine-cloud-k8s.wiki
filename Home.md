@@ -15,7 +15,7 @@ Welcome to the uEngine-cloud-k8s wiki!
 
 ### # loggregation
 1. [[Set on Kibana]]  
-1. [[Set on Kibana]]
+1. [[Using Kibana with fluentd]]
 
 
 ### # 스피니커
