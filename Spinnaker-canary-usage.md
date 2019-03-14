@@ -94,7 +94,32 @@ Deploy Canary 는 카나리 파이프 라인 시작시 입력받은 successRate 
 
 프로메테우스 화면에서 보여지는 y 축은 에러율인데..(responce_500 / (responce_500+responce_200) * 100)  
 
-카나리 분석의 통과기준은 
+카나리 분석의 통과기준은  
 Spinnaker에서 자동화된 카나리아 분석은 여러 측정항목에서 통계 테스트를 실행하고 점수를 출력합니다. 이 점수 범위는 0~100 사이이며, 기준과 카나리아 사이의 비교를 통과 또는 실패한 측정항목 수를 나타냅니다. 각 그룹에 대해 서로 다른 가중치를 사용해서 여러 그룹에 측정항목을 배치하면 점수가 달라질 수 있습니다. 분석 점수에 따라 배포를 진행할지 여부를 결정할 수 있습니다. 이 가이드에서와 같이 단일 측정항목을 사용할 경우 점수는 0(실패) 또는 100(통과)만 가능합니다.  
+
 > 출처 : https://cloud.google.com/solutions/automated-canary-analysis-kubernetes-engine-spinnaker  
+
+
+<img width="644" alt="스크린샷 2019-03-14 오후 1 37 47" src="https://user-images.githubusercontent.com/3138379/54331727-a758de00-465e-11e9-8cdb-ceecbeab060f.png">  
+
+위의 이미지 처럼 카나리가 분석 완료된 후에, 더 높은 successRate (90) 값을 받아서 새롭게 pod 들이 배포가 되었다.  
+
+### # 카나리 실험 2
+최초 sampleapp 을 successRate : 70 으로 주고 배포하였고,  
+두번째로 successRate : 60 으로 카나리 파이프라인을 실행하니 분석실패하면서 파이프라인이 죽어버렸다.  
+세번째로 successRate : 90 으로 카나리 파이프라인을 실행하니 분석성공과 동시에 successRate : 90으로  
+prod pod 들이 배포가 되었다.  
+이 상태에서 successRate : 80 을 주어서 카나리 파이프라인을 실행시키면 어떻게 될지 테스트를 해보았다.  
+
+이런생각을 하게 된 이유는 Marginal(한계): 75 , Pass(통과): 95 를 주었는데  
+이 값이 영향을 미치는지 확인 하려는 이유이다.  
+
+결과적으로는 실패하였다.  
+그리고 파이프 라인이 중간에 죽어버리면서 새로 생긴 pod 들을 delete 못하는 문제가 발생하였다.  
+
+<img width="1131" alt="스크린샷 2019-03-14 오후 1 49 19" src="https://user-images.githubusercontent.com/3138379/54332091-02d79b80-4660-11e9-90d0-2943655c8d0d.png">
+
+
+
+
 
