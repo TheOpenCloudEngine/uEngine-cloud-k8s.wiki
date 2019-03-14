@@ -144,3 +144,11 @@ prod pod 들이 배포가 되었다.
 이미지에서 보듯이 rate_requests 로 나오는 값이 increase 하였을때 실패로 친다는 의미이다.  
 프로메테우스에서 rate_requests{app="sampleapp"} 값으로 조회를 하였듯이  
 y 축이 에러율이기 때문에 에러율이 증가하면 분석이 실패로 떨어진다.  
+
+
+스피니커 site 에서 Marginal과 Pass 에 대한 설명이 있는데 그것은 아래와 같다.  
+Marginal(한계) : If a canary run has a score below than this threshold, then the whole canary fails.
+Pass(통과): The last canary run of the analysis must score higher than this threshold for the whole analysis to be considered successful. Otherwise it fails.
+
+결과적으로 1개의 측정항목은 0점 or 100점이 나오기 때문에 두개의 설정값이 크게 의미가 없어진다.  
+> 참고 :  https://www.spinnaker.io/guides/user/canary/best-practices/  
