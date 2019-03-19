@@ -1,6 +1,6 @@
 # 1. 화면 기능 설명
-##### 1. 현재 서비스중인 Pod, Deployment, Service 들의 정보를 조회하여 테이블로 보여준다. (Namespace별 혹은 전체)
-##### 2. 새로운 Pod, Deployment, Service를 배포하거나, 기존에 배포되어 있는 것을 수정, 또는 삭제 할 수 있다.
+#### 1. 현재 서비스중인 Pod, Deployment, Service 들의 정보를 조회하여 테이블로 보여준다. (Namespace별 혹은 전체)
+#### 2. 새로운 Pod, Deployment, Service를 배포하거나, 기존에 배포되어 있는 것을 수정, 또는 삭제 할 수 있다.
 
 # 2. 화면 각 메뉴 설명
 ![UI 전체구조](https://user-images.githubusercontent.com/16382067/54516154-7a2f6700-49a1-11e9-8cc7-e3a8f95bad83.png)
