@@ -163,7 +163,7 @@ service-monitor-6bc8dd946-pn2g7            2/2     Running   0          6d19h
 serviceapi-bb7d6458b-nmznt                 2/2     Running   0          4d20h
 serviceui-679b6b749f-lpjl4                 2/2     Running   0          10d
 ```
-1. 정상적으로 nginx deployment가 replicas 2개로 배포되어 nginx pod가 2개인것을 확인 할 수 있다.
+정상적으로 nginx deployment가 replicas 2개로 배포되어 nginx pod가 2개인것을 확인 할 수 있다.
    
 ###### 아래의 Kubernetes 명령어와 같다.
 ```console
