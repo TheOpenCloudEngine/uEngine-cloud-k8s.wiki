@@ -67,7 +67,7 @@ ADD failed: no source files were specified
 기존의 방법도 영향을 안미치도록 DockerFileAutoBuild 라는 파일을 생성하여 mvn build 까지  
 한번에 하도록 하여준다.  
 
-### 3. DockerFileAutoBuild 생성 및 dockerhub build 경로 수정
+### 4. DockerFileAutoBuild 생성 및 dockerhub build 경로 수정
 우선 DockerFileAutoBuild 을 만든 후 아래와 같이 mvn build 를 실행하도록 설정하여 준다.  
 기존과 거의 비슷하지만 MAVEN_TOOL_CHAIN 을 먼저 만들어서, build 를 한 후에  
 jar 파일만 copy 하는 로직으로 작성 하였다.  
@@ -85,10 +85,13 @@ ENTRYPOINT ["java","-Xmx400M","-Djava.security.egd=file:/dev/./urandom","-jar","
 ```
 
 이제 dockerhub build 란에서 해당 파일을 인식하도록 변경 한다.  
+
+
 <img width="950" alt="스크린샷 2019-03-28 오전 11 16 45" src="https://user-images.githubusercontent.com/3138379/55124854-13e9d780-514b-11e9-9884-c88274a491ed.png">
 
 
 최종적으로 build 가 성공하는 모습을 볼 수있다.  
+
 
 <img width="1004" alt="스크린샷 2019-03-28 오전 11 17 12" src="https://user-images.githubusercontent.com/3138379/55124852-13e9d780-514b-11e9-8a17-f107a1c28b6f.png">
 
