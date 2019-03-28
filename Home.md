@@ -19,6 +19,9 @@ Welcome to the uEngine-cloud-k8s wiki!
 1. [[Set on Kibana]]  
 1. [[Using Kibana with fluentd]]
 
+### # CI/CD
+1. [[CI/CD github to dockerhub]]
+1. [[CI/CD dockerhub to spinnaker]]
 
 ### # 스피니커
 1. [[install spinnaker on eks]]
